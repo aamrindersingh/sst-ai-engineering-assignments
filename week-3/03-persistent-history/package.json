@@ -1,0 +1,17 @@
+{
+  "name": "persistent-history",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-force-exit"
+  },
+  "dependencies": {
+    "@langchain/google": "^0.2.17",
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^8.9.0"
+  }
+}
