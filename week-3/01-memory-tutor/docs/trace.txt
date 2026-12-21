@@ -1,0 +1,65 @@
+### 01-stateless
+stage 1: stateless. every call sends only the system prompt and the current question.
+
+model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      My preferred language is JavaScript.
+
+model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      Which language did I say I prefer?
+
+the second call has no trace of the first, so a real model cannot answer it.
+
+### 02-shared-array
+stage 2: one array for everybody. history exists now, but it is shared.
+
+alice asks, model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      My preferred language is JavaScript.
+
+bob asks, model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      My preferred language is JavaScript.
+  assistant (model saw 1 message)
+  user      My preferred language is Python.
+
+bob asks, model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      My preferred language is JavaScript.
+  assistant (model saw 1 message)
+  user      My preferred language is Python.
+  assistant (model saw 3 messages)
+  user      Which language did I say I prefer?
+
+bob's last input contains alice's message. synthetic data here, but this is the leak the Map fixes.
+
+### 03-map-by-id
+stage 3: a Map keyed by conversation id, kept in a separate service.
+
+conversation chat-a, model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      My preferred language is JavaScript.
+
+conversation chat-b, model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      My preferred language is Python.
+
+conversation chat-a, model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      My preferred language is JavaScript.
+  assistant (model saw 1 message)
+  user      Which language did I say I prefer?
+
+conversation chat-b, model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      My preferred language is Python.
+  assistant (model saw 1 message)
+  user      Which language did I say I prefer?
+
+conversation chat-a, model input
+  system    You are a friendly coding tutor for beginners. Explain with short exam
+  user      And now?
+
+each conversation only sees its own messages, and clearing chat-a leaves chat-b alone.
+
